@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101012"><title>OnCentr — Card Centering</title><meta name="description" content="Measure trading card centering, compare grading tolerances, and export marketplace photos.">
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<header class="topbar"><div class="topinner"><span class="local header-local"><span class="local-dot"></span> On-device</span><a class="brand" href="#" aria-label="OnCentr" id="brandHome"><span class="brand-mark"><i></i></span>On<span>Centr</span></a><div class="header-end"><button class="icon" id="newBtn" aria-label="New card" title="New card"><svg><use href="#plus"/></svg></button></div></div></header>
+<nav class="app-nav" aria-label="Main navigation"><div class="nav-inner">
+<button class="nav-tab active" data-nav="workspace" aria-current="page"><svg><use href="#target"/></svg><span>Centering</span></button>
+<button class="nav-tab" data-nav="results"><svg><use href="#chart"/></svg><span>Results</span></button>
+<button class="nav-tab" data-nav="export"><svg><use href="#download"/></svg><span>Export</span></button>
+<button class="nav-tab" data-nav="standards"><svg><use href="#book"/></svg><span>Standards</span></button>
+<button class="nav-tab" data-nav="more"><svg><use href="#settings"/></svg><span>More</span></button>
+</div></nav>
+<main id="workspace" data-view="workspace">
+<section id="centeringPage" class="app-page centering-page" aria-hidden="false">
+<div class="layout">
+<section class="work-panel">
+<div class="side-tabs" id="tabs"><button class="side-tab active" data-side="front"><span><strong>Front</strong><small id="frontStatus">Add photo</small></span><span id="frontDot" class="tab-dot"></span></button><button class="side-tab" data-side="back"><span><strong>Back</strong><small id="backStatus">Add photo</small></span><span id="backDot" class="tab-dot"></span></button></div>
+<div class="editor">
+<div class="editor-head"><div class="editor-title"><span id="currentSide">Front side</span><small id="imageMeta">No photo selected</small></div><div class="editor-actions"><button class="text-button reset-action" id="resetBtn" hidden><svg><use href="#reset"/></svg> Reset</button><button class="text-button" id="replaceBtn" hidden><svg><use href="#image"/></svg> Replace</button></div></div>
+<div class="instant-score" id="instantScore" hidden>
+<div class="instant-top"><span class="instant-brand"><span class="brand-mark mini"><i></i></span>On<span>Centr</span></span><span id="instantSummary" class="instant-summary"></span></div>
+<div id="instantGrades" class="instant-grades"></div>
+<div class="instant-bottom"><span id="instantRatios"></span><span>Centering only</span></div>
+</div>
+<div class="stage" id="stage">
+<canvas id="editorCanvas" aria-label="Card image with adjustable centering guides" tabindex="0" hidden></canvas>
+<div id="empty" class="empty">
+<div class="empty-graphic"><div class="card-silhouette"><div class="inner-silhouette"></div><span class="crosshair"></span><i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i></div></div>
+<h2 id="uploadTitle">Add your front photo</h2><p>Use a straight-on, well-lit photo with all four edges visible.</p><button class="gold" id="uploadBtn"><svg><use href="#upload"/></svg> Upload photo</button><button id="demoBtn" class="text-button">Try with a sample card</button>
+</div>
+<div class="stage-badge" id="stageBadge" hidden><span></span> <span id="stageLabel">INNER BORDER</span></div>
+
+</div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+<div id="controls" hidden>
+<div class="toolbar"><div class="seg" aria-label="Editor guide"><button data-mode="inner" class="mode active"><i class="swatch inner"></i> Inner</button><button data-mode="outer" class="mode"><i class="swatch outer"></i> Outer</button></div></div>
+<div class="editor-footer"><p id="guideHint">Drag the white dashes to the printed inner border.</p><button id="confirmBtn" class="gold"><svg><use href="#check"/></svg> Confirm front</button></div>
+</div>
+</div>
+</section>
+
+</div>
+</section>
+<section id="resultsPage" class="app-page" aria-hidden="true"><aside class="results-panel" id="results">
+<div class="panel-header"><div><h2>Centering results</h2></div><span class="live-pill"><span></span> Live</span></div>
+<div class="measure-card" id="measureFront"><div class="measure-header"><h3>Front</h3><span class="measure-state" id="fState">Not measured</span></div><div class="measure-line"><span>Left / Right</span><strong id="flr">— / —</strong></div><div class="split-bar" id="flrBar"><i></i><i></i></div><div class="measure-line"><span>Top / Bottom</span><strong id="ftb">— / —</strong></div><div class="split-bar" id="ftbBar"><i></i><i></i></div></div>
+<div class="measure-card" id="measureBack"><div class="measure-header"><h3>Back</h3><span class="measure-state" id="bState">Not measured</span></div><div class="measure-line"><span>Left / Right</span><strong id="blr">— / —</strong></div><div class="split-bar" id="blrBar"><i></i><i></i></div><div class="measure-line"><span>Top / Bottom</span><strong id="btb">— / —</strong></div><div class="split-bar" id="btbBar"><i></i><i></i></div></div>
+<div class="grade-title"><h3>Grade 10 eligibility</h3><button class="text-button" id="standardsBtn">Standards <svg><use href="#help"/></svg></button></div>
+<div id="grades"></div>
+<div class="notice"><svg><use href="#info"/></svg><p>Centering only. Corners, edges, surface and authenticity have not been assessed.</p></div>
+<button class="gold export-main" id="exportBtn" disabled><svg><use href="#download"/></svg> Export 5 photos</button><p class="export-hint" id="exportHint">Confirm at least one side to export photos.</p>
+</aside></section>
+<section id="exportPage" class="app-page" aria-hidden="true">
+  <div class="page-heading"><h1>Export photos</h1></div>
+  <div class="page-panel" id="exportEmpty"><h2>No photos ready</h2><p class="muted">Confirm a card side to export its five individual JPEGs.</p><button class="gold wide" data-nav="workspace">Go to Centering</button></div>
+  <div id="exportContent" hidden>
+    <div class="export-top page-panel">
+      <p class="muted" id="exportDescription">One full card and four corner close-ups per side.</p>
+      <button class="gold wide" id="saveBtn" disabled><svg><use href="#download"/></svg> Save photos</button>
+      <p class="save-hint" id="saveHint"></p><div id="exportFeedback" class="save-feedback" role="status" hidden></div>
+      <div class="export-sides" id="exportSides"><label id="exportFrontLabel"><input type="checkbox" id="exportFront"> Front <span>5 photos</span></label><label id="exportBackLabel"><input type="checkbox" id="exportBack"> Back <span>5 photos</span></label></div>
+      <div class="export-options"><label><input type="checkbox" id="exportOverlay" checked> Highlight borders on full image</label><label><input type="checkbox" id="exportGrades" checked> Include centering eligibility</label></div>
+    </div>
+    <div id="exportPreview" class="export-grid page-panel"></div>
+  </div>
+</section>
+<section id="standardsPage" class="app-page" aria-hidden="true">
+  <div class="page-heading"><h1>Grading standards</h1><p class="muted">Grade 10 centering</p></div>
+  <div class="page-panel standards-panel"><table><thead><tr><th>Company</th><th>Front</th><th>Back</th></tr></thead><tbody><tr><td>PSA 10</td><td>55/45</td><td>75/25</td></tr><tr><td>TAG 10 <small>TCG</small></td><td>55/45</td><td>65/35</td></tr><tr><td>ACE 10</td><td>&lt;60/40</td><td>&lt;60/40</td></tr><tr><td>BGS 10 <small>Black Label</small></td><td>50/50</td><td>55/45</td></tr></tbody></table></div>
+</section>
+<section id="morePage" class="app-page" aria-hidden="true">
+  <div class="page-heading"><h1>More</h1></div>
+  <div class="page-panel"><div class="more-links"><button data-nav="help"><svg><use href="#help"/></svg> Quick guide</button><button data-nav="new"><svg><use href="#plus"/></svg> New card</button></div><p class="muted privacy-note">Photos never leave your device. No account. No card history.</p></div>
+</section>
+<section id="helpPage" class="app-page" aria-hidden="true">
+  <div class="page-heading"><h1>Quick guide</h1></div>
+  <div class="page-panel"><ol class="steps"><li><strong>Take a front or back photo</strong><p>Lay the card flat, shoot directly above it, and include the whole card.</p></li><li><strong>Fit the inner guide</strong><p>Drag the white dashes to the printed inner border.</p></li><li><strong>Fit the outer guide</strong><p>Drag the gold dashes to the physical card edges.</p></li><li><strong>Zoom and adjust</strong><p>Pinch with two fingers to zoom, and move both fingers together to pan the zoomed image. One finger scrolls the page unless it is dragging a border guide.</p></li><li><strong>Confirm and export</strong><p>Save five JPEGs for each confirmed side.</p></li></ol><button class="gold wide" data-nav="workspace">Start centering</button></div>
+</section>
+
+</main>
+<div id="toast" class="toast hidden" role="status"></div>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m12 2 2.4 2.1 3.2-.1.7 3.2 2.8 1.6-1.1 3 1.1 3-2.8 1.6-.7 3.2-3.2-.1L12 22l-2.4-2.5-3.2.1-.7-3.2L2.9 15 4 12 2.9 9l2.8-1.6.7-3.2 3.2.1z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 15l4-5 4 3 5-8"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4zM14 7a3 3 0 0 1 3-3h3v14h-3a3 3 0 0 0-3 3"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
+<symbol id="front" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18" rx="2"/><rect x="8.5" y="6" width="7" height="8" rx="1"/><path d="M9 17h6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M8 12h8"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-5 4 4 3-5 5 6"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v10c0 4-3 7-7 7-3 0-5-2-7-5l-3-4a2 2 0 0 1 3-2z"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><rect x="8" y="7" width="8" height="10" rx="1"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 3 9M4 3v7h7"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 3 9M4 3v7h7"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9"/></symbol>
+</defs></svg>
+<script src="app.js?v=7"></script></body></html>
