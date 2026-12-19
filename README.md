@@ -27,3 +27,6 @@ Results assess centering only, not overall card condition, authenticity or an of
 - `style.css` — responsive black-and-gold layout
 - `app.js` — centering, gestures, results and JPEG export
 - `.nojekyll` — optional static GitHub Pages marker
+
+## Layouts (V8)
+Standard uses opposite horizontal and vertical borders. e-Reader front estimates centering from top/right (narrow) and left/bottom (wide); the back remains standard. This is an independent approximation, not a verified grading-company formula. Use only for layouts with two matching wide and two matching narrow borders. Both axes/pairs must meet the selected company limit. ACE’s grade-10 threshold is applied to both sides as an interpretation. Changing layout unlocks results for re-confirmation. Terms & Conditions are available in Settings.

@@ -186,3 +186,6 @@ main{padding:0 0 24px;max-width:100%;width:100%}
    scrolling and two-finger gestures to the photo, without browser zoom conflicts. */
 .stage.has-photo canvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #controls .editor-footer{margin-top:9px}
+
+/* V8 — layout selector, edge gesture guard, settings */
+html,body{overscroll-behavior-x:none}.card-type-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}.type-switch{display:flex;gap:3px;background:#151517;padding:3px;border:1px solid var(--line);border-radius:8px}.type-switch button{font-size:13px;padding:0 13px;min-height:35px;border-radius:5px;color:var(--muted);font-weight:650}.type-switch button.active{color:var(--gold2);background:#332a19}.layout-notice,.standard-note{font-size:12px;margin:10px 0;line-height:1.5}.terms-copy h2{font-size:16px;margin:20px 0 6px;color:var(--gold2)}.terms-copy h2:first-child{margin-top:0}.terms-copy p{font-size:14px;line-height:1.6;color:var(--muted)}.terms-copy button{margin-top:18px}#workspace[data-view="terms"]>#termsPage{display:block}
