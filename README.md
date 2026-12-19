@@ -30,3 +30,9 @@ Results assess centering only, not overall card condition, authenticity or an of
 
 ## Layouts (V8)
 Standard uses opposite horizontal and vertical borders. e-Reader front estimates centering from top/right (narrow) and left/bottom (wide); the back remains standard. This is an independent approximation, not a verified grading-company formula. Use only for layouts with two matching wide and two matching narrow borders. Both axes/pairs must meet the selected company limit. ACE’s grade-10 threshold is applied to both sides as an interpretation. Changing layout unlocks results for re-confirmation. Terms & Conditions are available in Settings.
+
+## V9 test preview
+AutoCentr estimates straight card and printed borders using local image gradients. Confirm manually; card sleeves, reflections, skew, busy art and unusual designs may need manual corrections. No AI or remote API. The Install app option uses supported browser-native prompts or platform instructions. The service worker does not cache photos or private pages.
+
+## V10 gestures
+One finger scrolls the page or adjusts an active guide. Two fingers pinch to zoom and pan at zoom. The separate rotation slider provides fine adjustment near its centre and up to 180 degrees in either direction. Rotating unlocks the side; recheck the guides before confirming. Full quarter turns adjust photo orientation without cropping the source. Reset restores original orientation and symmetrical starting guides. AutoCentr measures the straightened view.
