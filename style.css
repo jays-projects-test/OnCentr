@@ -346,3 +346,61 @@ html,body{overscroll-behavior-x:none}.card-type-row{display:flex;align-items:cen
 .standards-panel th:not(:first-child),.standards-panel td:not(:first-child){width:25%;text-align:center;overflow-wrap:anywhere}
 .standards-panel td small{display:block;font-size:12px;color:var(--muted);margin-top:3px}.standards-panel td,.standards-panel th{padding:12px 6px;line-height:1.25}.standards-panel td:not(:first-child){white-space:nowrap;font-size:clamp(12px,3.8vw,15px)}
 .grade-status{max-width:92px;text-align:center;white-space:normal}
+
+/* Camera Assistant */
+.photo-entry-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;max-width:380px;margin:0 auto}
+.photo-entry-actions button{min-height:46px;flex:1 1 145px;margin:0;justify-content:center;white-space:nowrap;font-size:14px}
+.photo-upload{border:1px solid #685732;background:#17140f;color:var(--gold2);border-radius:10px;font-weight:700;padding:10px 14px}
+.photo-source-actions{display:grid;gap:10px;min-width:220px}.photo-source-actions button{min-height:44px;justify-content:center}
+.camera-assistant{padding:0;border:0;margin:auto;position:fixed;inset:0;width:100%;height:100%;max-width:650px;max-height:none;background:#101012;color:var(--white);overflow:hidden}
+.camera-assistant[open]{display:flex;flex-direction:column}
+.camera-assistant::backdrop{background:#000d}
+.camera-assistant [hidden]{display:none!important}
+.camera-header{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);flex:none}
+.camera-header h2{font-size:22px;letter-spacing:-.7px;margin:0 0 3px}.camera-header h2 span{color:var(--gold)}
+#cameraSide{font-size:13px;color:var(--muted)}
+.camera-close{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#18181c;display:grid;place-items:center}.camera-close svg{width:24px;height:24px}
+.camera-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.camera-stage{position:relative;flex:1;min-height:180px;overflow:hidden;background:#050506;display:grid;place-items:center}
+.camera-stage video,.camera-stage canvas{display:block;width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:contain}
+.camera-overlay{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.camera-card-guide{position:relative;border:1px dashed #f0d28eaa;border-radius:10px;box-shadow:0 0 0 1px #0002}
+.camera-card-guide i{position:absolute;width:26px;height:26px;border:2px solid #f0d28e;border-radius:6px;filter:drop-shadow(0 1px 2px #000)}
+.camera-card-guide i:nth-child(1){top:-1px;left:-1px;border-right:0;border-bottom:0;border-bottom-left-radius:0;border-top-right-radius:0}
+.camera-card-guide i:nth-child(2){top:-1px;right:-1px;border-left:0;border-bottom:0;border-bottom-right-radius:0;border-top-left-radius:0}
+.camera-card-guide i:nth-child(3){bottom:-1px;left:-1px;border-right:0;border-top:0;border-top-left-radius:0;border-bottom-right-radius:0}
+.camera-card-guide i:nth-child(4){bottom:-1px;right:-1px;border-left:0;border-top:0;border-top-right-radius:0;border-bottom-left-radius:0}
+.camera-level-target{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border:1.5px solid #ffffffd4;border-radius:50%;box-shadow:0 0 0 28px #0002,0 0 6px #000;display:grid;place-items:center}
+.camera-level-target::before,.camera-level-target::after{content:"";position:absolute;background:#fff9;width:56px;height:1px}.camera-level-target::after{transform:rotate(90deg)}
+.camera-level-bubble{position:absolute;left:50%;top:50%;width:17px;height:17px;border-radius:50%;background:#d9b66a;border:2px solid #fff9;box-shadow:0 1px 5px #000;transform:translate(-50%,-50%)}
+.camera-level-target.level-good{border-color:var(--green)}.camera-level-target.level-good .camera-level-bubble{background:var(--green)}
+.camera-axis{position:absolute;background:#17171999;border:1px solid #ffffff80;border-radius:10px;display:grid;place-items:center}
+.camera-axis.horizontal{bottom:9px;left:50%;transform:translateX(-50%);width:100px;height:13px}
+.camera-axis.vertical{right:9px;top:50%;transform:translateY(-50%);height:100px;width:13px}
+.camera-axis span{background:var(--gold);border-radius:8px;box-shadow:0 0 5px #000}
+.camera-axis.horizontal span{width:20px;height:9px}.camera-axis.vertical span{width:9px;height:20px}
+.camera-overlay.level-good .camera-axis span{background:var(--green)}
+.camera-stage-message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:85%;text-align:center;background:#171719ec;border:1px solid #535056;padding:14px;border-radius:10px;font-size:14px;z-index:1}
+.camera-controls,.camera-review,.camera-fallback{flex:none;background:#121214;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.camera-levels{display:grid;grid-template-columns:1fr 1fr;gap:8px}.camera-levels>div{display:flex;align-items:center;justify-content:space-between;gap:7px;background:#1b1b1f;border:1px solid #2c2c30;padding:10px;border-radius:8px}.camera-levels span{font-size:12px;color:var(--muted)}.camera-levels strong{font-size:16px;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.camera-status{color:var(--muted);font-size:13px;min-height:20px;margin:10px 0;text-align:center}.camera-status.level-good{color:var(--green)}
+.camera-permission{display:block;color:var(--gold2);font-size:14px;font-weight:700;min-height:40px;margin:0 auto;padding:4px 16px;border:1px solid #665533;border-radius:8px;background:#211c12}
+.camera-actions{display:grid;grid-template-columns:1fr 78px 1fr;align-items:center;justify-items:center;gap:10px;margin-top:12px}
+.camera-auto,.camera-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted);font-weight:650;min-height:56px;cursor:pointer}.camera-upload{background:none;border:0}.camera-upload svg{width:23px;height:23px;color:var(--gold2)}
+.camera-auto input{appearance:none;width:36px;height:20px;background:#45454d;border:0;border-radius:20px;position:relative;margin:0}.camera-auto input:before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:#eee;border-radius:50%}.camera-auto input:checked{background:#9d7e3d}.camera-auto input:checked:before{left:18px}.camera-auto input:disabled{opacity:.4}
+.live-camera-shutter{border:2px solid var(--gold);border-radius:50%;width:70px;height:70px;min-width:70px;min-height:70px;max-width:70px;max-height:70px;display:grid;place-items:center;background:transparent;padding:0;animation:none;transform:none;transition:none;flex:none}.live-camera-shutter span{display:block;width:54px;height:54px;border-radius:50%;background:var(--gold)}.live-camera-shutter:active:not(:disabled){transform:none}.live-camera-shutter:disabled{opacity:.35}
+.camera-review p,.camera-fallback p{font-size:14px;text-align:center;color:var(--muted);margin:0 0 12px}.camera-review>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.camera-review button,.camera-fallback .gold{min-height:46px;width:100%;margin:0;border-radius:8px;justify-content:center}.camera-fallback .camera-permission{margin-top:10px}
+@media(max-width:360px){.camera-header h2{font-size:20px}.camera-levels>div{padding:8px 6px}.camera-levels span{font-size:11px}.camera-levels strong{font-size:14px}.camera-actions{margin-top:8px}}
+
+/* More visible independent two-axis levels. No sensor signal means no active marker. */
+.camera-axis.horizontal{width:142px;height:17px;bottom:10px}
+.camera-axis.vertical{height:142px;width:17px;right:10px}
+.camera-axis{background:#101012cc;border:1.5px solid #ffffffb0}
+.camera-axis::after{content:"";position:absolute;background:#fff;opacity:.8;pointer-events:none}
+.camera-axis.horizontal::after{height:100%;width:2px}.camera-axis.vertical::after{width:100%;height:2px}
+.camera-axis.horizontal span{width:21px;height:13px}.camera-axis.vertical span{width:13px;height:21px}
+.camera-axis span{position:relative;z-index:1;opacity:0;will-change:transform;border:1px solid #fff6}
+.camera-level-bubble{opacity:0}.camera-overlay.sensor-active .camera-axis span,.camera-overlay.sensor-active .camera-level-bubble{opacity:1}
+.camera-axis span.axis-good{background:var(--green)}.camera-levels strong.axis-good{color:var(--green)}
+.camera-levels strong{font-size:19px;font-weight:750}
+.camera-actions{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);min-height:78px;align-items:center}

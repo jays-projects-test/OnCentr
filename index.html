@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101012"><title>OnCentr — Card Centering</title><meta name="description" content="Measure trading card centering, compare grading tolerances, and export marketplace photos.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="style.css?v=30">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <header class="topbar"><div class="topinner"><span class="local header-local"><span class="local-dot"></span> On-device</span><a class="brand" href="#" aria-label="OnCentr" id="brandHome"><span class="brand-mark"><i></i></span>On<span>Centr</span></a><div class="header-end"><button class="icon" id="newBtn" aria-label="New card" title="New card"><svg><use href="#plus"/></svg></button></div></div></header>
@@ -29,12 +29,12 @@
 <canvas id="editorCanvas" aria-label="Card image with adjustable centering guides" tabindex="0" hidden></canvas>
 <div id="empty" class="empty">
 <div class="empty-graphic"><div class="card-silhouette"><div class="inner-silhouette"></div><span class="crosshair"></span><i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i></div></div>
-<h2 id="uploadTitle">Add your front photo</h2><p>Use a straight-on, well-lit photo with all four edges visible.</p><button class="gold" id="uploadBtn"><svg><use href="#upload"/></svg> Upload photo</button><button id="demoBtn" class="text-button">Try with a sample card</button>
+<h2 id="uploadTitle">Add your front photo</h2><p>Use a straight-on, well-lit photo with all four edges visible.</p><div class="photo-entry-actions"><button class="gold" id="cameraBtn"><svg><use href="#camera"/></svg> Take photo</button><button class="photo-upload" id="uploadBtn"><svg><use href="#upload"/></svg> Upload photo</button></div>
 </div>
 <div class="stage-badge" id="stageBadge" hidden><span></span> <span id="stageLabel">INNER BORDER</span></div>
 
 </div>
-<input type="file" id="fileInput" accept="image/*" hidden>
+<input type="file" id="fileInput" accept="image/*" hidden><input type="file" id="nativeCameraInput" accept="image/*" capture="environment" hidden>
 <div id="controls" hidden>
 <div class="rotation-control"><div class="rotation-label"><label for="rotationSlider">Rotate</label><output id="rotationValue" for="rotationSlider">0.0°</output></div><input id="rotationSlider" type="range" min="-100" max="100" step="0.5" value="0" aria-label="Rotate photo" aria-valuetext="0.0 degrees"></div>
 <div class="toolbar"><div class="seg" aria-label="Editor guide"><button data-mode="inner" class="mode active"><i class="swatch inner"></i> Inner</button><button data-mode="outer" class="mode"><i class="swatch outer"></i> Outer</button></div><button type="button" id="autoBtn" class="auto-action" title="Automatically estimate both borders"><svg><use href="#target"/></svg> AutoCentr</button></div>
@@ -143,6 +143,36 @@
   <div class="guide-copy" aria-live="polite"><h2 id="welcomeTitle">Hello, welcome to OnCentr!</h2><p id="welcomeText">Your free card centering tool. Let’s get you started in three simple steps.</p></div>
   <div class="guide-controls"><button id="guideNext" class="gold" autofocus>Next</button></div>
 </dialog>
+<dialog class="app-popup" id="photoSource" aria-labelledby="photoSourceTitle"><h2 id="photoSourceTitle">Replace photo</h2><div class="photo-source-actions"><button class="gold" id="replaceCamera"><svg><use href="#camera"/></svg> Take photo</button><button class="popup-secondary" id="replaceUpload"><svg><use href="#upload"/></svg> Upload photo</button><button class="text-button" id="photoSourceCancel">Cancel</button></div></dialog>
+<dialog id="cameraAssistant" class="camera-assistant" aria-labelledby="cameraTitle">
+ <header class="camera-header"><div><h2 id="cameraTitle">On<span>Centr</span> Camera</h2><span id="cameraSide">Front side</span></div><button id="cameraClose" class="camera-close" aria-label="Close camera"><svg><use href="#x"/></svg></button></header>
+ <div class="camera-body">
+  <div class="camera-stage" id="cameraStage">
+   <video id="cameraVideo" autoplay muted playsinline aria-label="Live camera view"></video>
+   <canvas id="cameraStill" hidden aria-label="Captured card photo"></canvas>
+   <div class="camera-overlay" id="cameraOverlay" aria-hidden="true">
+    <div class="camera-card-guide" id="cameraCardGuide"><i></i><i></i><i></i><i></i></div>
+    <div class="camera-level-target" id="cameraLevelTarget"><span class="camera-level-bubble" id="cameraBubble"></span></div>
+    <div class="camera-axis horizontal"><span id="cameraAxisX"></span></div><div class="camera-axis vertical"><span id="cameraAxisY"></span></div>
+   </div>
+   <div class="camera-stage-message" id="cameraStageMessage" role="status">Starting camera…</div>
+  </div>
+  <div class="camera-controls" id="cameraControls">
+   <div class="camera-levels">
+    <div><span>Left / Right</span><strong id="cameraTiltX">—%</strong></div>
+    <div><span>Top / Bottom</span><strong id="cameraTiltY">—%</strong></div>
+   </div>
+   <p class="camera-status" id="cameraStatus" role="status" aria-live="polite">Hold your phone directly above the card.</p>
+   <div class="camera-actions">
+    <label class="camera-auto"><input type="checkbox" id="cameraAuto" checked disabled><span>Auto capture</span></label>
+    <button class="live-camera-shutter" id="cameraCapture" aria-label="Take photo" disabled><span></span></button>
+    <button class="camera-upload" id="cameraUpload"><svg><use href="#image"/></svg><span>Upload</span></button>
+   </div>
+  </div>
+  <div class="camera-fallback" id="cameraFallback" hidden><p>Try opening OnCentr directly in your phone browser and allowing camera access.</p><button class="gold" id="cameraNative">Use phone camera</button><button class="camera-permission" id="cameraFallbackUpload">Upload photo</button></div>
+  <div class="camera-review" id="cameraReview" hidden><p>Check that all four card edges are visible.</p><div><button class="popup-secondary" id="cameraRetake">Retake</button><button class="gold" id="cameraUse">Use photo</button></div></div>
+ </div>
+</dialog>
 <dialog class="app-popup" id="autoNotice" aria-labelledby="autoNoticeTitle" aria-describedby="autoNoticeText">
   <h2 id="autoNoticeTitle">AutoCentr</h2>
   <p id="autoNoticeText"></p>
@@ -168,6 +198,7 @@
 <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
 <symbol id="front" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18" rx="2"/><rect x="8.5" y="6" width="7" height="8" rx="1"/><path d="M9 17h6"/></symbol>
 <symbol id="back" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M8 12h8"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
 <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-5 4 4 3-5 5 6"/></symbol>
 <symbol id="hand" viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v10c0 4-3 7-7 7-3 0-5-2-7-5l-3-4a2 2 0 0 1 3-2z"/></symbol>
 <symbol id="fit" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><rect x="8" y="7" width="8" height="10" rx="1"/></symbol>
@@ -178,4 +209,4 @@
 <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9"/></symbol>
 </defs></svg>
-<script src="autocentr.js?v=25"></script><script src="app.js?v=31"></script></body></html>
+<script src="autocentr.js?v=25"></script><script src="app.js?v=34"></script><script src="camera.js?v=3"></script></body></html>

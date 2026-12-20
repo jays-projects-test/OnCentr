@@ -208,9 +208,6 @@ function loadCanvas(img,name,side){const max=4500,ratio=Math.min(1,max/Math.max(
 function pick(){fileSide=active;$("fileInput").value="";$("fileInput").click()}
 async function loadFile(file,side){if(!file)return;if(!file.type.startsWith("image/")&&!/\.(heic|heif|jpg|jpeg|png|webp|avif)$/i.test(file.name)){notify("Please choose an image file.");return}const url=URL.createObjectURL(file),img=new Image();try{img.src=url;await img.decode();loadCanvas(img,file.name,side);notify("Photo added. Fit the inner and outer guides.")}catch(e){notify("This image couldn't be opened. Try a JPEG or PNG.")}finally{URL.revokeObjectURL(url)}}
 $("fileInput").addEventListener("change",e=>loadFile(e.target.files[0],fileSide));$("stage").addEventListener("dragover",e=>{e.preventDefault()});$("stage").addEventListener("drop",e=>{e.preventDefault();loadFile(e.dataTransfer.files[0],active)});
-function sample(side){let c=document.createElement("canvas");c.width=900;c.height=1220;let g=c.getContext("2d");g.fillStyle="#22262b";g.fillRect(0,0,900,1220);g.fillStyle="#d7c08e";g.beginPath();g.roundRect(90,100,720,1020,30);g.fill();g.fillStyle=side==="front"?"#253847":"#23304d";const ex=isEReaderFront(side),il=ex?177:133,ib=ex?1033:1069;g.fillRect(il,151,769-il,ib-151);let grad=g.createLinearGradient(133,151,769,1069);grad.addColorStop(0,"#304658");grad.addColorStop(1,"#171b27");g.fillStyle=grad;g.fillRect(il,151,769-il,ib-151);
-g.strokeStyle="#ab997066";g.lineWidth=2;for(let i=0;i<8;i++){g.beginPath();g.arc(450,570,55+i*30,0,Math.PI*2);g.stroke()}g.fillStyle="#dfc98f";g.font="bold 46px Arial";g.textAlign="center";g.fillText("SAMPLE",450,218);g.font="24px Arial";g.fillText(side.toUpperCase()+" · DEMO CARD",450,1017);return c}
-$("demoBtn").addEventListener("click",()=>{for(const side of ["front","back"]){if(!sides[side].img){loadCanvas(sample(side),"Sample "+side,side);const s=sides[side];s.outer={l:90,t:100,r:810,b:1120};s.inner={l:133,t:143,r:767,b:1077}}}setSide("front");notify("Sample loaded. Adjust the guides and confirm each side.")});
 $("uploadBtn").onclick=pick;$("replaceBtn").onclick=pick;
 document.querySelectorAll("[data-card-type]").forEach(btn=>btn.onclick=()=>selectCardType(btn.dataset.cardType));document.querySelectorAll(".side-tab").forEach(btn=>btn.onclick=()=>setSide(btn.dataset.side));document.querySelectorAll(".mode").forEach(btn=>btn.onclick=()=>setMode(btn.dataset.mode));
 $("resetBtn").onclick=()=>{if(!cur().img||cur().confirmed)return;const s=cur();if(s.originalImg){s.img=s.originalImg;s.w=s.img.width;s.h=s.img.height;s.originalImg=null}initGuides(s);s.angle=0;s.baseAngle=0;s.rotationPos=0;rotationPending=null;mode="inner";resetView();notify("Guides, zoom and rotation reset.")};
@@ -321,7 +318,7 @@ renderStandards();render();renderInstall();selectView("workspace");
 // First-visit walkthrough. Only the dismissal preference is kept on this device.
 const guideSteps=[
  {title:"Hello, welcome to OnCentr!",text:"Your free card centering tool. Let’s get you started in three simple steps."},
- {title:"Add your photos",text:"Photograph your card straight from above. Upload the front, back or both with all four edges visible."},
+ {title:"Add your photos",text:"Take a level photo with OnCentr Camera, or upload an existing front or back photo with all four edges visible."},
  {title:"Align the borders",text:"Tap AutoCentr for a starting point, then pinch to zoom. Drag the white inner and gold outer guides into place."},
  {title:"Lock, check & export",text:"Lock the card for your centering Pass or Fail. Open Report for details, or Export to download your images."}
 ];
