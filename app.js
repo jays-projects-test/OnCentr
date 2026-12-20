@@ -269,31 +269,19 @@ $("autoBtn").onclick=async()=>{
 // Native install when the browser provides it; browser-specific fallback otherwise.
 let deferredInstall=null,installAccepted=false;
 const installed=()=>installAccepted||window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-const appleMobile=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-const isAndroid=()=>/Android/i.test(navigator.userAgent);
 function renderInstall(){
- const done=installed(),native=!!deferredInstall;
- $("installButtonLabel").textContent=done?"App installed":"Install app";
- $("installPromptBtn").hidden=done||!native;
- $("installPromptBtn").textContent="Install OnCentr";
- $("installTitle").textContent=done?"OnCentr is installed":"Add OnCentr to your Home Screen";
- $("installIntro").textContent=done?"Open OnCentr from its app icon.":"OnCentr is a web app. Add its icon to your device to open it like an app — no app store needed.";
- if(done||native)$("installSteps").hidden=true;
- if(appleMobile())$("installSteps").innerHTML='<li><strong>Open in Safari or Chrome</strong></li><li><strong>Tap Share</strong><p>Choose Add to Home Screen.</p></li><li><strong>Tap Add</strong><p>Enable Open as Web App if offered.</p></li>';
- else if(isAndroid())$("installSteps").innerHTML='<li><strong>Open in Chrome</strong></li><li><strong>Tap the browser menu (⋮)</strong><p>Choose Install app or Add to Home screen.</p></li><li><strong>Confirm</strong><p>Open OnCentr from its new icon.</p></li>';
- else $("installSteps").innerHTML='<li><strong>Open in Chrome or Edge</strong></li><li><strong>Use the browser menu</strong><p>Choose Install page as app, Install app or Add to Dock (Safari), if available.</p></li><li><strong>Confirm</strong><p>Open OnCentr from the new icon.</p></li>';
+ $("installPromptBtn").hidden=installed()||!deferredInstall;
 }
 async function showInstall(){
- if(installed()){selectView("install");return}
- if(!deferredInstall){selectView("install");$("installSteps").hidden=false;return}
- const prompt=deferredInstall;deferredInstall=null;
- try{await prompt.prompt();const result=await prompt.userChoice;if(result.outcome==="accepted"){notify("Installation accepted. Check your apps.")}else{selectView("install");$("installSteps").hidden=false;notify("Installation cancelled.")}}
- catch(e){selectView("install");$("installSteps").hidden=false}
+ if(installed()||!deferredInstall)return;
+ const prompt=deferredInstall;deferredInstall=null;renderInstall();
+ try{await prompt.prompt();const result=await prompt.userChoice;if(result.outcome==="accepted"){notify("Installation accepted. Check your apps.")}else{notify("Installation cancelled.")}}
+ catch(e){notify("Use your browser menu to install OnCentr.")}
  renderInstall()
 }
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;renderInstall()});
 window.addEventListener("appinstalled",()=>{installAccepted=true;deferredInstall=null;renderInstall();notify("OnCentr installed.")});
-$("installBtn").onclick=showInstall;$("installPromptBtn").onclick=showInstall;
+$("installPromptBtn").onclick=showInstall;
 if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 render();renderInstall();selectView("workspace");
 

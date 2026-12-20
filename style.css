@@ -315,3 +315,19 @@ html,body{overscroll-behavior-x:none}.card-type-row{display:flex;align-items:cen
 @keyframes guide-report-tap{0%,30%{transform:translate(9px,10px) rotate(-34deg)}62%,100%{transform:translate(0,0) rotate(-34deg)}}
 @keyframes guide-button-tap{0%,56%,100%{background:var(--gold)}65%,72%{background:#f8e2a8}}
 @keyframes guide-tap-ring{0%,54%{opacity:0;transform:scale(.7)}65%{opacity:.9;transform:scale(1)}90%,100%{opacity:0;transform:scale(1.8)}}
+
+/* Scrollable iOS Chrome installation walk-through. */
+.chrome-guide-link{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:64px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--gold2);padding:14px 0;font-weight:650;margin:18px 0 8px}
+.chrome-guide-link svg{width:23px;height:23px;flex:none}
+.chrome-guide-link span:nth-child(2){flex:1}
+.chrome-guide-link small{color:var(--muted);font-size:13px;font-weight:400}
+.chrome-guide-link span:last-child{font-size:25px}
+.chrome-guide{padding:0 14px 24px;margin:auto;max-width:600px}
+.chrome-guide>p{line-height:1.55}
+.chrome-guide-steps{list-style:none;padding:0;margin:22px 0}
+.chrome-guide-steps li{margin:0 0 24px;padding:0 0 24px;border-bottom:1px solid var(--line)}
+.chrome-guide-steps h2{display:flex;align-items:center;gap:10px;font-size:19px;margin:0 0 8px;color:var(--white)}
+.chrome-step-number{display:grid;place-items:center;width:30px;height:30px;flex:none;background:#332a19;color:var(--gold2);border:1px solid #6a5530;border-radius:50%;font-size:15px}
+.chrome-guide-steps p{color:var(--muted);line-height:1.5;margin:0 0 12px}
+.chrome-guide-steps img{display:block;width:100%;height:auto;max-width:480px;margin:auto;border:1px solid var(--line);border-radius:10px}
+.chrome-guide-done{color:var(--gold2);margin:0 0 18px}
