@@ -2,8 +2,8 @@
 // All photographs are captured and processed locally. No audio is requested.
 (() => {
  const el=id=>document.getElementById(id), dialog=el("cameraAssistant"), video=el("cameraVideo"), still=el("cameraStill"), source=el("photoSource"), auto=el("cameraAuto");
- const threshold=.5, holdMs=1000, maxGap=500;
- let side="front",stream=null,session=0,sensorListening=false,sensorTimer=0,sensorWatch=0,ready=false,levelSeen=false,permissionGranted=false,review=false,level=null,steadySince=null,anchor=null,lastSample=0,capturing=false,levelMessage="",permissionPending=false,cameraPending=false,orientationAt=-Infinity,motionGravity=null,sensorKind="",autoPreference=true;
+ const threshold=.5, maxSampleAge=750;
+ let side="front",stream=null,session=0,sensorListening=false,sensorTimer=0,sensorWatch=0,ready=false,levelSeen=false,permissionGranted=false,review=false,level=null,lastSample=0,capturing=false,levelMessage="",permissionPending=false,cameraPending=false,orientationAt=-Infinity,motionGravity=null,sensorKind="",autoPreference=true;
  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
  function screenAngle(){return Number(window.screen.orientation?.angle ?? window.orientation ?? 0)||0}
  function cameraAngles(beta,gamma,angle=0){
@@ -11,9 +11,8 @@
   const t=angle*Math.PI/180,co=Math.cos(t),si=Math.sin(t);
   const x=gamma*co+beta*si,y=beta*co-gamma*si;return {x,y,flat:Math.abs(x)<=threshold&&Math.abs(y)<=threshold};
  }
- function resetHold(){steadySince=null;anchor=null}
  function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;ready=false}
- function stopLevel(){window.removeEventListener("deviceorientation",onOrientation);window.removeEventListener("devicemotion",onMotion);sensorListening=false;clearTimeout(sensorTimer);clearInterval(sensorWatch);resetHold();levelSeen=false;level=null;lastSample=0;orientationAt=-Infinity;motionGravity=null;sensorKind=""}
+ function stopLevel(){window.removeEventListener("deviceorientation",onOrientation);window.removeEventListener("devicemotion",onMotion);sensorListening=false;clearTimeout(sensorTimer);clearInterval(sensorWatch);levelSeen=false;level=null;lastSample=0;orientationAt=-Infinity;motionGravity=null;sensorKind=""}
  function closeCamera(){if(dialog.open)dialog.close();cleanup()}
  function cleanup(){session++;permissionPending=false;cameraPending=false;stopStream();stopLevel();review=false;capturing=false;still.hidden=true;still.width=1;still.height=1;auto.checked=true;auto.disabled=true}
  function text(id,value){el(id).textContent=value}
@@ -27,7 +26,7 @@
   text("cameraTiltX","—%");text("cameraTiltY","—%");
  }
  function setLevelUnavailable(message){
-  levelSeen=false;level=null;resetHold();auto.disabled=true;auto.checked=false;clearIndicator();setStatus(message);
+  levelSeen=false;level=null;auto.disabled=true;auto.checked=false;clearIndicator();setStatus(message);
  }
  function permissionBlocked(){setLevelUnavailable("Level unavailable · Manual capture")}
 
@@ -53,21 +52,22 @@
   el("cameraAxisX").classList.toggle("axis-good",x===100);el("cameraAxisY").classList.toggle("axis-good",y===100);
   el("cameraLevelTarget").classList.toggle("level-good",a.flat);el("cameraOverlay").classList.toggle("level-good",a.flat);el("cameraOverlay").classList.add("sensor-active");
  }
+ // Use the very same threshold as the displayed percentages. No hidden
+ // stability or dwell requirement that can keep green 100/100 from capturing.
+ function maybeAutoCapture(){
+  if(!dialog.open||review||capturing||!auto.checked||!ready||!levelSeen||!level)return;
+  if(performance.now()-lastSample>maxSampleAge)return;
+  if(levelPercent(level.x)===100&&levelPercent(level.y)===100)capturePhoto();
+ }
  function ingestLevel(a,kind){
   if(!dialog.open||review||!a)return;
-  const now=performance.now(),gap=now-lastSample,previous=level,changedKind=kind!==sensorKind;
-  if(changedKind)resetHold();
-  sensorKind=kind;lastSample=now;level=a;
-  if(!levelSeen){auto.checked=autoPreference}
+  lastSample=performance.now();level=a;sensorKind=kind;
+  if(!levelSeen)auto.checked=autoPreference;
   levelSeen=true;permissionGranted=true;clearTimeout(sensorTimer);
   auto.disabled=false;updateLevel(a);
-  if(!a.flat){resetHold();setStatus("Tilt until both levels reach 100%.");return}
-  if(a.unsteady){resetHold();setStatus("100% level · Hold steady",true);return}
-  if(!auto.checked||!ready){resetHold();setStatus("100% level · Ready to capture",true);return}
-  if(!previous||gap>maxGap||!anchor||Math.max(Math.abs(a.x-anchor.x),Math.abs(a.y-anchor.y))>.35){steadySince=now;anchor=a}
-  if(steadySince===null){steadySince=now;anchor=a}
-  if(now-steadySince>=holdMs){capturePhoto();return}
-  setStatus("100% level · Hold steady for auto capture",true);
+  if(!a.flat){setStatus("Tilt until both levels reach 100%.");return}
+  setStatus(auto.checked?"100% level · Capturing…":"100% level · Ready to capture",true);
+  maybeAutoCapture();
  }
  function onOrientation(e){
   if(!dialog.open||review)return;
@@ -80,7 +80,7 @@
   if(!g||![g.x,g.y,g.z].every(Number.isFinite))return;
   const norm=Math.hypot(g.x,g.y,g.z);
   // Gravity-only fallback: reject abrupt motion and clearly unreliable readings.
-  if(norm<8.7||norm>10.9){resetHold();return}
+  if(norm<8.7||norm>10.9){level=null;clearIndicator();setStatus("Hold phone steady");return}
   if(!motionGravity)motionGravity={x:g.x,y:g.y,z:g.z};
   else for(const key of ["x","y","z"])motionGravity[key]=motionGravity[key]*.75+g[key]*.25;
   const m=motionGravity,z=Math.abs(m.z),rad=180/Math.PI,sign=m.z>=0?1:-1;
@@ -162,8 +162,8 @@
  el("nativeCameraInput").addEventListener("change",e=>loadFile(e.target.files[0],fileSide));
  el("cameraRetake").onclick=startCamera;
  el("cameraUse").onclick=()=>{if(!review)return;try{loadCanvas(still,"Camera photo",side);closeCamera();notify("Photo added. Fit the inner and outer guides.")}catch(e){notify("Could not use this photo. Try retaking it.")}};
- auto.onchange=()=>{autoPreference=auto.checked;resetHold();if(levelSeen&&level?.flat)setStatus(auto.checked?"Level · Hold steady for auto capture":"Level · Ready to capture",true)};
- video.addEventListener("loadedmetadata",()=>{if(!dialog.open||review||!stream)return;ready=video.videoWidth>0&&video.videoHeight>0;syncGuide();if(ready){setStageMessage("");el("cameraCapture").disabled=false}});
+ auto.onchange=()=>{autoPreference=auto.checked;if(levelSeen&&level?.flat){setStatus(auto.checked?"100% level · Capturing…":"100% level · Ready to capture",true);maybeAutoCapture()}};
+ for(const event of ["loadedmetadata","loadeddata","canplay","playing"])video.addEventListener(event,()=>{if(!dialog.open||review||!stream)return;ready=video.videoWidth>0&&video.videoHeight>0;syncGuide();if(ready){setStageMessage("");el("cameraCapture").disabled=false;maybeAutoCapture()}});
  dialog.addEventListener("cancel",e=>{e.preventDefault();closeCamera()});
  dialog.addEventListener("close",()=>{if(!dialog.open)cleanup()});
  window.addEventListener("pagehide",()=>{if(dialog.open)closeCamera()});

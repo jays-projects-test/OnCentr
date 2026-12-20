@@ -48,7 +48,7 @@ const side=checked[0],ok=pass(measurement(sides[side]),c,side);return {label:ok?
 function renderInstant(){$("instantScore").style.visibility="";const s=cur(),m=s.confirmed?measurement(s):null,visible=!!m;$("instantScore").hidden=!visible;$("stage").classList.toggle("confirmed",visible);$("stageBadge").hidden=!s.img||visible;if(!visible)return;
 const results=companies.filter(c=>c[active]!==null).map(c=>pass(m,c,active));$("instantSummary").textContent=cap(active)+" · "+results.filter(Boolean).length+"/"+results.length+(m.estimated?" est. pass":" pass");$("instantRatios").textContent=ratioText(m);$("instantGrades").innerHTML='<div class="instant-grade-group">'+companies.map(c=>{const assessed=c[active]!==null,ok=pass(m,c,active);return '<span class="instant-grade '+(assessed?(ok?"pass":"fail"):"neutral")+'" aria-label="'+c.label+' centering '+(assessed?(ok?"Pass":"Fail"):"Not assessed")+'">'+c.short+' '+(assessed?(ok?"PASS":"FAIL"):"N/A")+'</span>'}).join("")+'</div>'}
 
-function setSide(side){points.clear();drag=null;pinch=null;ignoreUntilClear=false;active=side;mode="inner";render();requestAnimationFrame(draw)}
+function setSide(side){clearGesture();active=side;mode="inner";render();requestAnimationFrame(draw)}
 function render(){const s=cur();document.querySelectorAll("[data-card-type]").forEach(b=>{const on=b.dataset.cardType===cardType;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});document.querySelectorAll(".side-tab").forEach(el=>el.classList.toggle("active",el.dataset.side===active));for(const side of ["front","back"]){const a=sides[side];$(side+"Status").textContent=a.img?(a.confirmed?"Confirmed":"Adjust guides"):"Add photo";$(side+"Dot").className="tab-dot "+(a.confirmed?"ready":a.img?"editing":"")}
 $("currentSide").textContent=cap(active)+" side";$("imageMeta").textContent=s.img?s.w+" × "+s.h+" px · "+(s.name.startsWith("Sample")?"Sample photo":"Local photo"):"No photo selected";$("uploadTitle").textContent="Add your "+active+" photo";$("replaceBtn").hidden=!s.img;$("resetBtn").hidden=!s.img;$("empty").hidden=!!s.img;canvas.hidden=!s.img;$("stage").classList.toggle("has-photo",!!s.img);if(s.img){$("stage").style.setProperty("--photo-ratio",String(s.w/s.h));$("stage").style.setProperty("--photo-max-width",Math.round(700*s.w/s.h)+"px")}$("controls").hidden=!s.img;$("autoBtn").disabled=!s.img||s.confirmed;$("rotationSlider").disabled=!s.img||s.confirmed;$("resetBtn").disabled=s.confirmed;syncRotation(s);$("stageBadge").hidden=!s.img;setModeVisual();renderResults()}
 function setModeVisual(){const confirmed=cur().confirmed;document.querySelectorAll(".mode").forEach(el=>{const selected=!confirmed&&el.dataset.mode===mode;el.classList.toggle("active",selected);el.disabled=confirmed;el.setAttribute("aria-pressed",String(selected))});$("stageLabel").textContent=mode.toUpperCase()+" BORDER";$("stageBadge").classList.toggle("verified",confirmed);$("stageBadge").firstElementChild.style.background=mode==="inner"&&!confirmed?"#fff":"#d9b66a";$("guideHint").textContent=confirmed?"Tap Unlock card to edit. Pinch to zoom.":mode==="inner"?"Drag the white dashes to the inner border. Pinch to zoom.":"Drag the gold dashes to the card edges. Pinch to zoom.";canvas.style.cursor=confirmed?(cur().zoom>1?"grab":"default"):"crosshair"}
@@ -173,37 +173,96 @@ $("rotationSlider").addEventListener("keydown",e=>{
  if(cur().rotationPos!==0||!["ArrowLeft","ArrowDown","ArrowRight","ArrowUp"].includes(e.key))return;
  e.preventDefault();adjustRotation((e.key==="ArrowLeft"||e.key==="ArrowDown"?-1:1)*(ROTATION_DEADZONE+.5));finishRotation()
 });
-canvas.addEventListener("pointerdown",e=>{
- const s=cur();if(!s.img)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);
- const p=position(e);points.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(points.size===2){drag=null;ignoreUntilClear=false;const m=pinchMetrics();pinch={dist:m.dist,center:m.center,zoom:s.zoom,cx:frame.cx,cy:frame.cy,panX:s.panX,panY:s.panY,ids:[...points.keys()]};return}
- if(points.size>2||ignoreUntilClear)return;
- const touch=e.pointerType==="touch"||e.pointerType==="pen",edges=s.confirmed||e.button===1?[]:hit(p);
- drag={kind:edges.length?"candidate":touch?"scroll":s.zoom>1?"pan":"none",edges,guide:mode,x:e.clientX,y:e.clientY,lastY:e.clientY,px:s.panX,py:s.panY,orig:{...s[mode]},touch};
-});
-canvas.addEventListener("pointermove",e=>{
- if(!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});const s=cur();
- if(pinch&&points.size>=2){if(pinch.ids.includes(e.pointerId))movePinch(s,pinchMetrics());return}
- if(ignoreUntilClear||!drag)return;
- const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+// Touch events provide an authoritative list of actual fingers on iOS.
+// Never infer a two-finger gesture from stored PointerEvent IDs on touch screens.
+const nativeTouch=typeof TouchEvent!=="undefined";
+let mouseId=null,lastTouchAt=-Infinity;
+function clearGesture(){points.clear();drag=null;pinch=null;ignoreUntilClear=false;mouseId=null}
+function beginDrag(e,touch){
+ const s=cur(),p=position(e),edges=s.confirmed||e.button===1?[]:hit(p);
+ drag={kind:edges.length?"candidate":touch?"scroll":s.zoom>1?"pan":"none",edges,guide:mode,x:e.clientX,y:e.clientY,lastY:e.clientY,px:s.panX,py:s.panY,orig:{...s[mode]},touch,scale:frame.scale};
+}
+function moveDrag(e){
+ if(!drag||!cur().img)return;
+ const s=cur(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(drag.kind==="candidate"){
-   if(Math.hypot(dx,dy)<4)return;
+   if(Math.hypot(dx,dy)<3)return;
    const verticalGuide=drag.edges.every(edge=>edge==="l"||edge==="r");
-   // A vertical swipe along a side guide scrolls rather than accidentally changing it.
    if(drag.touch&&verticalGuide&&Math.abs(dy)>Math.abs(dx)*1.35){drag.kind="scroll"}else{drag.kind="guide"}
  }
  if(drag.kind==="scroll"){scrollPageBy(drag.lastY-e.clientY);drag.lastY=e.clientY;return}
  if(drag.kind==="pan"){if(s.zoom<=1)return;s.panX=drag.px+dx;s.panY=drag.py+dy;draw();return}
  if(drag.kind!=="guide")return;
- for(const edge of drag.edges){const dis=edge==="l"||edge==="r"?dx:dy;constrainEdge(s,drag.guide,edge,drag.orig[edge]+dis/frame.scale)}markChanged();draw()
+ for(const edge of drag.edges){const dis=edge==="l"||edge==="r"?dx:dy;constrainEdge(s,drag.guide,edge,drag.orig[edge]+dis/drag.scale)}markChanged();draw();
+}
+function startPinch(){
+ const s=cur(),m=pinchMetrics();
+ drag=null;pinch=null;
+ if(m.dist<12){ignoreUntilClear=true;return}
+ pinch={dist:m.dist,center:m.center,zoom:s.zoom,cx:frame.cx,cy:frame.cy,panX:s.panX,panY:s.panY,ids:[...points.keys()]};
+}
+function syncTouches(e){
+ points.clear();
+ for(const t of Array.from(e.targetTouches))points.set(t.identifier,{x:t.clientX,y:t.clientY});
+ return Array.from(e.targetTouches);
+}
+function touchEvent(e){if(e.cancelable)e.preventDefault();lastTouchAt=performance.now()}
+canvas.addEventListener("touchstart",e=>{
+ if(!cur().img)return;touchEvent(e);const fingers=syncTouches(e);mouseId=null;
+ if(fingers.length===1){drag=null;pinch=null;ignoreUntilClear=false;beginDrag(fingers[0],true)}
+ else if(fingers.length===2&&!ignoreUntilClear)startPinch();
+ else{drag=null;pinch=null;ignoreUntilClear=true}
+},{passive:false});
+canvas.addEventListener("touchmove",e=>{
+ if(!cur().img)return;touchEvent(e);const fingers=syncTouches(e);
+ if(ignoreUntilClear)return;
+ if(fingers.length===2){
+   if(!pinch||!pinch.ids.every(id=>points.has(id))){startPinch();return}
+   movePinch(cur(),pinchMetrics());return;
+ }
+ if(fingers.length===1&&!pinch)moveDrag(fingers[0]);
+ else{drag=null;pinch=null;ignoreUntilClear=true}
+},{passive:false});
+function finishTouch(e){
+ touchEvent(e);const fingers=syncTouches(e);drag=null;pinch=null;mouseId=null;
+ ignoreUntilClear=fingers.length>0;if(!fingers.length)clearGesture();
+}
+canvas.addEventListener("touchend",finishTouch,{passive:false});
+canvas.addEventListener("touchcancel",finishTouch,{passive:false});
+function pointerIsTouch(e){return e.pointerType==="touch"}
+canvas.addEventListener("pointerdown",e=>{
+ if(!cur().img||(nativeTouch&&pointerIsTouch(e))||e.sourceCapabilities?.firesTouchEvents||performance.now()-lastTouchAt<500)return;
+ // Fallback for devices that expose Pointer Events, but not Touch Events.
+ if(pointerIsTouch(e)){
+  e.preventDefault();if(e.isPrimary){clearGesture()}canvas.setPointerCapture(e.pointerId);
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(points.size===1)beginDrag(e,true);else if(points.size===2&&!ignoreUntilClear)startPinch();else{drag=null;pinch=null;ignoreUntilClear=true}
+  return;
+ }
+ if(mouseId!==null||e.button>1)return;
+ e.preventDefault();clearGesture();mouseId=e.pointerId;canvas.setPointerCapture(e.pointerId);beginDrag(e,e.pointerType==="pen");
 });
-function endPointer(e){if(!points.has(e.pointerId))return;points.delete(e.pointerId);if(pinch&&pinch.ids.includes(e.pointerId)){pinch=null;ignoreUntilClear=points.size>0}drag=null;if(!points.size)ignoreUntilClear=false}
-// Prevent native Safari pinch/rotate gestures only over the photo canvas.
-for(const event of ["gesturestart","gesturechange","gestureend"])canvas.addEventListener(event,e=>e.preventDefault(),{passive:false});
+canvas.addEventListener("pointermove",e=>{
+ if(pointerIsTouch(e)){
+  if(nativeTouch||!points.has(e.pointerId)||ignoreUntilClear)return;
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&points.size===2&&pinch.ids.every(id=>points.has(id)))movePinch(cur(),pinchMetrics());
+  else if(points.size===1&&!pinch)moveDrag(e);
+  return;
+ }
+ if(mouseId===e.pointerId)moveDrag(e);
+});
+function endPointer(e){
+ if(pointerIsTouch(e)){
+  if(nativeTouch||!points.has(e.pointerId))return;
+  points.delete(e.pointerId);drag=null;pinch=null;ignoreUntilClear=points.size>0;if(!points.size)clearGesture();
+ }else if(mouseId===e.pointerId)clearGesture();
+}
+for(const event of ["gesturestart","gesturechange","gestureend","dblclick"])canvas.addEventListener(event,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 canvas.addEventListener("pointerup",endPointer);canvas.addEventListener("pointercancel",endPointer);canvas.addEventListener("lostpointercapture",endPointer);
-// Ordinary desktop wheel movement scrolls the page; Ctrl/trackpad pinch zooms.
-canvas.addEventListener("wheel",e=>{if(!cur().img||!(e.ctrlKey||e.metaKey))return;e.preventDefault();setZoom(cur().zoom*Math.exp(-e.deltaY*.002),position(e))},{passive:false});
-function resetView(){points.clear();drag=null;pinch=null;ignoreUntilClear=false;const s=cur();s.zoom=1;s.panX=s.panY=0;render();draw()}
+window.addEventListener("blur",clearGesture);
+canvas.addEventListener("wheel",e=>{if(!cur().img||!(e.ctrlKey||e.metaKey))return;e.preventDefault();if(points.size||performance.now()-lastTouchAt<500)return;setZoom(cur().zoom*Math.exp(-e.deltaY*.002),position(e))},{passive:false});
+function resetView(){clearGesture();const s=cur();s.zoom=1;s.panX=s.panY=0;render();draw()}
 function loadCanvas(img,name,side){const max=4500,ratio=Math.min(1,max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round((img.naturalWidth||img.width)*ratio));c.height=Math.max(1,Math.round((img.naturalHeight||img.height)*ratio));c.getContext("2d").drawImage(img,0,0,c.width,c.height);const s=makeSide();s.img=c;s.name=name;s.w=c.width;s.h=c.height;initGuides(s,side);sides[side]=s;setSide(side)}
 function pick(){fileSide=active;$("fileInput").value="";$("fileInput").click()}
 async function loadFile(file,side){if(!file)return;if(!file.type.startsWith("image/")&&!/\.(heic|heif|jpg|jpeg|png|webp|avif)$/i.test(file.name)){notify("Please choose an image file.");return}const url=URL.createObjectURL(file),img=new Image();try{img.src=url;await img.decode();loadCanvas(img,file.name,side);notify("Photo added. Fit the inner and outer guides.")}catch(e){notify("This image couldn't be opened. Try a JPEG or PNG.")}finally{URL.revokeObjectURL(url)}}

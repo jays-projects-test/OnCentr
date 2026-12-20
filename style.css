@@ -404,3 +404,7 @@ html,body{overscroll-behavior-x:none}.card-type-row{display:flex;align-items:cen
 .camera-axis span.axis-good{background:var(--green)}.camera-levels strong.axis-good{color:var(--green)}
 .camera-levels strong{font-size:19px;font-weight:750}
 .camera-actions{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);min-height:78px;align-items:center}
+
+/* Only the photo editor owns touch gestures; the rest of the page scrolls normally. */
+.stage.has-photo{touch-action:none;overflow-anchor:none}
+.stage.has-photo canvas{touch-action:none;overscroll-behavior:contain}
