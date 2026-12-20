@@ -331,3 +331,18 @@ html,body{overscroll-behavior-x:none}.card-type-row{display:flex;align-items:cen
 .chrome-guide-steps p{color:var(--muted);line-height:1.5;margin:0 0 12px}
 .chrome-guide-steps img{display:block;width:100%;height:auto;max-width:480px;margin:auto;border:1px solid var(--line);border-radius:10px}
 .chrome-guide-done{color:var(--gold2);margin:0 0 18px}
+
+/* Shared grade tiers across standards, live image and report. */
+.instant-grades{display:flex;flex-direction:column;gap:6px}
+.instant-grade-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.instant-group-title{grid-column:1/-1;font-size:11px;font-weight:650;color:#c5a86b;line-height:1.25}
+.instant-grade{font-size:clamp(9px,2.55vw,12px);padding:5px 1px;white-space:normal;text-align:center;line-height:1.2}
+.instant-grade.neutral{color:#a5a5ae}
+.standards-group-heading,.grade-section-heading{font-size:19px;font-weight:750;color:#e6c97f;margin:24px 0 9px}
+.standards-group-heading:first-child,.grade-section-heading:first-child{margin-top:4px}
+.grade-section-heading{padding:12px 0 8px;border-bottom:1px solid #303036}
+.standards-panel table{table-layout:fixed;width:100%}
+.standards-panel th:first-child,.standards-panel td:first-child{width:50%}
+.standards-panel th:not(:first-child),.standards-panel td:not(:first-child){width:25%;text-align:center;overflow-wrap:anywhere}
+.standards-panel td small{display:block;font-size:12px;color:var(--muted);margin-top:3px}.standards-panel td,.standards-panel th{padding:12px 6px;line-height:1.25}.standards-panel td:not(:first-child){white-space:nowrap;font-size:clamp(12px,3.8vw,15px)}
+.grade-status{max-width:92px;text-align:center;white-space:normal}
