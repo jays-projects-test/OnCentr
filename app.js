@@ -296,3 +296,31 @@ window.addEventListener("appinstalled",()=>{installAccepted=true;deferredInstall
 $("installBtn").onclick=showInstall;$("installPromptBtn").onclick=showInstall;
 if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 render();renderInstall();selectView("workspace");
+
+// First-visit walkthrough. Only the dismissal preference is kept on this device.
+const guideSteps=[
+ {title:"Hello, welcome to OnCentr!",text:"Your free card centering tool. Let’s get you started in three simple steps."},
+ {title:"Add your photos",text:"Photograph your card straight from above. Upload the front, back or both with all four edges visible."},
+ {title:"Align the borders",text:"Tap AutoCentr for a starting point, then pinch to zoom. Drag the white inner and gold outer guides into place."},
+ {title:"Lock, check & export",text:"Lock the card for your centering Pass or Fail. Open Report for details, or Export to download your images."}
+];
+const guideKey="oncentr.walkthrough.seen.v2";
+let guideIndex=0,guideSeen=false;
+function hasSeenGuide(){try{return guideSeen||localStorage.getItem(guideKey)==="1"}catch(e){return guideSeen}}
+function rememberGuide(){guideSeen=true;try{localStorage.setItem(guideKey,"1")}catch(e){}}
+function renderGuide(){
+ const step=guideSteps[guideIndex];
+ $("welcomeTitle").textContent=step.title;$("welcomeText").textContent=step.text;
+ const last=guideIndex===guideSteps.length-1;
+ $("guideStepLabel").textContent=guideIndex===0?"Welcome":"Step "+guideIndex+" of "+(guideSteps.length-1);
+ $("welcomeGuide").querySelector(".guide-illustration").dataset.guideStep=guideIndex===0?"welcome":String(guideIndex-1);
+ $("welcomeGuide").querySelectorAll(".guide-progress-track i").forEach((el,i)=>el.classList.toggle("active",i<guideIndex));
+  $("guideNext").textContent=last?"Continue":"Next";
+}
+function showGuide(){guideIndex=0;renderGuide();if(typeof $("welcomeGuide").showModal==="function")openPopup($("welcomeGuide"));else selectView("help")}
+function closeGuide(){rememberGuide();$("welcomeGuide").close()}
+$("guideOpen").onclick=showGuide;
+$("guideSkip").onclick=closeGuide;
+$("guideNext").onclick=()=>{if(guideIndex<guideSteps.length-1){guideIndex++;renderGuide()}else closeGuide()};
+$("welcomeGuide").addEventListener("close",rememberGuide);
+if(!hasSeenGuide())showGuide();

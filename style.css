@@ -223,3 +223,95 @@ html,body{overscroll-behavior-x:none}.card-type-row{display:flex;align-items:cen
 .popup-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .popup-actions button{margin:0;min-height:44px;width:100%;border-radius:8px}
 .popup-secondary{border:1px solid var(--gold);color:var(--gold2);font-weight:650}
+
+/* Three-step first-visit guide; diagrams are CSS-only and never use card photos. */
+.welcome-guide{width:min(370px,calc(100% - 32px));padding:18px 20px 20px;overflow-y:auto}
+.welcome-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.welcome-brand{display:flex;align-items:center;font-size:22px;font-weight:800;letter-spacing:-1px;color:var(--white);line-height:1}
+.welcome-brand>span:last-child{color:var(--gold)}
+.welcome-brand .brand-mark{flex:none;margin-right:8px}
+.guide-skip{color:var(--muted);font-size:14px;font-weight:600;min-height:36px;padding:0 4px}
+.guide-progress{display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--muted);font-size:12px;text-align:left;margin-bottom:16px}
+.guide-progress-track{display:flex;flex:1;max-width:150px;gap:5px}
+.guide-progress-track i{display:block;flex:1;height:3px;border-radius:4px;background:#424249}
+.guide-progress-track i.active{background:var(--gold)}
+.guide-illustration{height:173px;position:relative;display:grid;place-items:center;overflow:hidden;background:#111113;border:1px solid #353139;border-radius:8px;margin-bottom:18px}
+.guide-scene{display:none;position:relative;width:236px;height:165px}
+.guide-illustration[data-guide-step="0"] .upload-scene,.guide-illustration[data-guide-step="1"] .align-scene,.guide-illustration[data-guide-step="2"] .report-scene{display:block}
+.guide-photo{position:absolute;width:78px;height:108px;border:2px solid var(--gold);border-radius:7px;padding:8px;background:#28251d;top:28px}
+.guide-photo.front{left:57px;z-index:1;animation:guide-upload-front 2.5s ease-in-out infinite}
+.guide-photo.back{left:110px;top:18px;background:#22252e;border-color:#777d8d;animation:guide-upload-back 2.5s ease-in-out infinite}
+.guide-back-mark{width:35px;height:35px;border:1px solid #8992a8;border-radius:50%;position:absolute;inset:0;margin:auto;box-shadow:inset 0 0 0 7px #313542}
+.guide-photo-art{height:53px;background:linear-gradient(145deg,#52482e,#292822);border:1px solid #827249;border-radius:3px;margin-top:7px;position:relative}
+.guide-photo-art:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#bba064;left:17px;top:12px;box-shadow:0 0 18px #d9b66a55}
+.guide-photo i,.guide-align-card i{display:block;height:3px;background:#8d7950;margin-top:5px;border-radius:3px}
+.guide-photo i:last-child{width:65%}
+.guide-upload-badge{position:absolute;z-index:2;left:143px;top:100px;width:43px;height:43px;border-radius:10px;background:var(--gold);color:#14120e;display:grid;place-items:center;box-shadow:0 3px 14px #0008;animation:guide-pulse 2.5s ease-in-out infinite}
+.guide-upload-badge svg,.guide-export-stack svg{width:23px;height:23px}
+.guide-align-card{position:absolute;top:19px;left:78px;width:80px;height:126px;padding:9px;border:2px solid #7d6a40;border-radius:5px;background:#332d20}
+.guide-align-art{height:70px;border:1px solid #85744d;background:linear-gradient(145deg,#78736b,#373d47 50%,#5a4e39);border-radius:2px}
+.guide-align-card i{margin-top:6px}
+.guide-outline{position:absolute;border:2px dashed;pointer-events:none}
+.guide-outline.outer{top:19px;left:78px;width:80px;height:126px;color:var(--gold);animation:guide-outer 2.8s ease-in-out infinite}
+.guide-outline.inner{top:28px;left:87px;width:62px;height:108px;color:#fff;animation:guide-inner 2.8s ease-in-out infinite}
+.guide-outline span{width:8px;height:8px;position:absolute;border:1.5px solid currentColor;border-radius:2px;background:#111113;left:-5px;top:-5px}
+.guide-outline span:last-child{left:auto;top:auto;right:-5px;bottom:-5px}
+.guide-touch{position:absolute;left:146px;top:128px;border:1px solid #fff9;border-radius:50%;width:21px;height:21px;background:#fff3;animation:guide-touch 2.8s ease-in-out infinite}
+.guide-mini-report{position:absolute;left:25px;top:28px;width:151px;height:109px;border:1px solid #48413a;border-radius:6px;padding:10px;background:#1c1c20;text-align:left;animation:guide-report 2.6s ease-in-out infinite}
+.guide-report-heading{font-size:11px;font-weight:650;color:var(--gold2);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.guide-report-heading svg{width:13px;height:13px}
+.guide-mini-ratio{margin-top:12px;font-size:14px;line-height:1}
+.guide-mini-ratio span{display:block;width:100%;height:4px;background:linear-gradient(to right,var(--gold) 50%,#66666d 50%);border-radius:2px;margin:7px 0}
+.guide-mini-grade{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+.guide-mini-grade b{color:#9ee1b7;background:#22392d;padding:2px 8px;border-radius:3px}
+.guide-export-stack{position:absolute;width:57px;height:63px;top:77px;left:159px;animation:guide-pulse 2.6s ease-in-out infinite}
+.guide-export-stack i,.guide-export-stack div{position:absolute;inset:0;border:1px solid var(--gold);border-radius:5px;background:#393222}
+.guide-export-stack i:first-child{transform:translate(6px,-8px)}
+.guide-export-stack i:nth-child(2){transform:translate(3px,-4px)}
+.guide-export-stack div{display:grid;place-items:center;background:var(--gold);color:#171410}
+.guide-copy h2{font-size:22px!important;letter-spacing:-.4px;color:var(--white)!important;margin-bottom:8px}
+.guide-copy p{font-size:15px;line-height:1.45;min-height:66px;margin-bottom:18px}
+.guide-controls{display:flex;gap:9px}
+.guide-controls button{flex:1;min-height:44px;font-weight:700;border-radius:8px;margin:0}
+.guide-details{margin:12px auto 0;font-size:13px;color:var(--gold2)}
+@keyframes guide-upload-front{0%,100%{transform:translate(-4px,5px)}45%,75%{transform:translate(0,0)}}
+@keyframes guide-upload-back{0%,100%{transform:translate(6px,-3px)}45%,75%{transform:translate(0,0)}}
+@keyframes guide-pulse{0%,100%{transform:scale(.94)}45%,75%{transform:scale(1)}}
+@keyframes guide-outer{0%,100%{transform:scale(1.18) translate(-3px,2px)}45%,80%{transform:none}}
+@keyframes guide-inner{0%,100%{transform:translate(7px,-6px) scale(.9)}45%,80%{transform:none}}
+@keyframes guide-touch{0%,100%{transform:translate(11px,8px);opacity:.8}45%,80%{transform:translate(-5px,-3px);opacity:.25}}
+@keyframes guide-report{0%,100%{transform:translateY(3px)}45%,75%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.guide-illustration *{animation:none!important}}
+@media(max-height:550px){.guide-illustration{height:120px}.guide-scene{transform:scale(.73)}.welcome-guide{padding:12px 16px}.guide-copy p{min-height:0;margin-bottom:12px}.welcome-top,.guide-progress{margin-bottom:8px}}
+
+/* Welcome screen before the three numbered instruction slides. */
+.guide-illustration[data-guide-step="welcome"] .greeting-scene{display:grid;place-items:center}
+.greeting-ring{position:absolute;width:135px;height:135px;border:1px solid #7d663a;border-radius:50%;box-shadow:0 0 25px #d9b66a1a;animation:guide-pulse 2.5s ease-in-out infinite}
+.greeting-card{position:relative;width:77px;height:106px;display:grid;place-items:center;border:2px dashed var(--gold);border-radius:7px;background:#242016;box-shadow:0 7px 28px #0009}
+.greeting-card div{position:absolute;inset:7px;border:1px dashed #eee0c1;border-radius:3px}
+.greeting-card svg{width:41px;height:41px;color:var(--gold);z-index:1;animation:guide-pulse 2.5s ease-in-out infinite}
+
+/* Camera in hand: a shutter flash illustrates capturing a straight-on photo. */
+.guide-camera-illustration{position:absolute;inset:0;width:236px;height:165px;overflow:visible}
+.camera-flash-burst{opacity:.12;transform-origin:165px 30px;animation:guide-camera-flash 3.8s ease-out infinite}
+.camera-screen-flash{opacity:0;animation:guide-screen-flash 3.8s ease-out infinite}
+.camera-shutter{transform-origin:108px 128px;animation:guide-shutter 3.8s ease-in-out infinite}
+@keyframes guide-camera-flash{0%,35%,100%{opacity:.12;transform:scale(.6)}39%{opacity:1;transform:scale(1)}52%{opacity:.12;transform:scale(.8)}}
+@keyframes guide-screen-flash{0%,35%,48%,100%{opacity:0}39%{opacity:.76}}
+@keyframes guide-shutter{0%,30%,48%,100%{transform:scale(1)}38%,42%{transform:scale(.8)}}
+/* The last diagram stays still after a single illustrative Export tap. */
+.guide-report-page{position:absolute;left:21px;top:5px;width:166px;height:138px;padding:7px 10px;background:#1c1c20;border:1px solid #54493a;border-radius:6px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.guide-report-page .guide-report-heading{font-size:11px;margin-bottom:1px}
+.guide-report-measure{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#b4b4bd;line-height:1.1}
+.guide-report-measure strong{color:#e6e0d2;font-weight:650}
+.guide-report-line{height:1px;background:#37373d;margin:1px 0}
+.guide-report-page .guide-mini-grade{font-size:9px;line-height:1.25}
+.guide-report-page .guide-mini-grade b{font-size:9px;padding:1px 5px}
+.guide-report-page .mini-fail{color:#ef9994;background:#352527}
+.guide-report-export{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--gold);color:#171410;border-radius:4px;font-size:10px;font-weight:750;min-height:23px;margin-top:auto;animation:guide-button-tap 1.8s ease-out both}
+.guide-report-export svg{width:12px;height:12px}
+.guide-tap-hand{position:absolute;left:131px;top:117px;width:70px;height:61px;transform-origin:13px 8px;transform:rotate(-34deg);z-index:2;animation:guide-report-tap 1.8s ease-out both}
+.guide-tap-ring{position:absolute;left:136px;top:116px;width:16px;height:16px;border:1.5px solid #fff3ce;border-radius:50%;opacity:0;animation:guide-tap-ring 1.8s ease-out both;z-index:3}
+@keyframes guide-report-tap{0%,30%{transform:translate(9px,10px) rotate(-34deg)}62%,100%{transform:translate(0,0) rotate(-34deg)}}
+@keyframes guide-button-tap{0%,56%,100%{background:var(--gold)}65%,72%{background:#f8e2a8}}
+@keyframes guide-tap-ring{0%,54%{opacity:0;transform:scale(.7)}65%{opacity:.9;transform:scale(1)}90%,100%{opacity:0;transform:scale(1.8)}}
