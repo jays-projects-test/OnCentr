@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101012"><title>OnCentr — Card Centering</title><meta name="description" content="Measure trading card centering, compare grading tolerances, and export marketplace photos.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="style.css?v=35">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
-<header class="topbar"><div class="topinner"><span class="local header-local"><span class="local-dot"></span> On-device</span><a class="brand" href="#" aria-label="OnCentr" id="brandHome"><span class="brand-mark"><i></i></span>On<span>Centr</span></a><div class="header-end"><button class="icon" id="newBtn" aria-label="New card" title="New card"><svg><use href="#plus"/></svg></button></div></div></header>
+<header class="topbar"><div class="topinner"><span class="local header-local"><span class="local-dot"></span> On-device</span><a class="brand" href="#" aria-label="OnCentr" id="brandHome"><span class="brand-mark"><i></i></span>On<span>Centr</span></a><div class="header-end"><button class="icon restart-action" id="newBtn" aria-label="Start over" title="Start over">Start over</button></div></div></header>
 <nav class="app-nav" aria-label="Main navigation"><div class="nav-inner">
 <button class="nav-tab active" data-nav="workspace" aria-current="page"><svg><use href="#target"/></svg><span>Centering</span></button>
 <button class="nav-tab" data-nav="results"><svg><use href="#chart"/></svg><span>Report</span></button>
@@ -180,9 +180,9 @@
   <button class="gold wide" id="autoNoticeDone" autofocus>Got it</button>
 </dialog>
 <dialog class="app-popup" id="newCardNotice" aria-labelledby="newCardNoticeTitle" aria-describedby="newCardNoticeText">
-  <h2 id="newCardNoticeTitle">Start a new card?</h2>
-  <p id="newCardNoticeText">Your current photos and measurements will be cleared.</p>
-  <div class="popup-actions"><button id="newCardCancel" class="popup-secondary" autofocus>Cancel</button><button id="newCardConfirm" class="gold">New card</button></div>
+  <h2 id="newCardNoticeTitle">Start over?</h2>
+  <p id="newCardNoticeText">Both card photos, guides and measurements will be cleared.</p>
+  <div class="popup-actions"><button id="newCardCancel" class="popup-secondary" autofocus>Cancel</button><button id="newCardConfirm" class="gold">Start over</button></div>
 </dialog>
 <div id="toast" class="app-popup toast hidden" role="status" aria-atomic="true"></div>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
@@ -210,4 +210,4 @@
 <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9"/></symbol>
 </defs></svg>
-<script src="autocentr.js?v=25"></script><script src="app.js?v=36"></script><script src="camera.js?v=4"></script></body></html>
+<script src="autocentr.js?v=25"></script><script src="app.js?v=37"></script><script src="camera.js?v=4"></script></body></html>

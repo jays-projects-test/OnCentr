@@ -31,7 +31,7 @@ function renderStandards(){
 }
 
 let cardType="standard", active="front",mode="inner",fileSide="front",frame={scale:1,x:0,y:0,w:0,h:0},drag=null,pinch=null,toastTimer,exportFiles=[],exportVersion=0,previewUrls=[];
-let points=new Map(),ignoreUntilClear=false;
+let points=new Map(),ignoreUntilClear=false,cardSession=0;
 const cur=()=>sides[active], cap=s=>s[0].toUpperCase()+s.slice(1);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const fmt=n=>n.toFixed(2).replace(/0$/,"").replace(/\.0$/,"");
@@ -265,7 +265,7 @@ canvas.addEventListener("wheel",e=>{if(!cur().img||!(e.ctrlKey||e.metaKey))retur
 function resetView(){clearGesture();const s=cur();s.zoom=1;s.panX=s.panY=0;render();draw()}
 function loadCanvas(img,name,side){const max=4500,ratio=Math.min(1,max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round((img.naturalWidth||img.width)*ratio));c.height=Math.max(1,Math.round((img.naturalHeight||img.height)*ratio));c.getContext("2d").drawImage(img,0,0,c.width,c.height);const s=makeSide();s.img=c;s.name=name;s.w=c.width;s.h=c.height;initGuides(s,side);sides[side]=s;setSide(side)}
 function pick(){fileSide=active;$("fileInput").value="";$("fileInput").click()}
-async function loadFile(file,side){if(!file)return;if(!file.type.startsWith("image/")&&!/\.(heic|heif|jpg|jpeg|png|webp|avif)$/i.test(file.name)){notify("Please choose an image file.");return}const url=URL.createObjectURL(file),img=new Image();try{img.src=url;await img.decode();loadCanvas(img,file.name,side);notify("Photo added. Fit the inner and outer guides.")}catch(e){notify("This image couldn't be opened. Try a JPEG or PNG.")}finally{URL.revokeObjectURL(url)}}
+async function loadFile(file,side){if(!file)return;const session=cardSession;if(!file.type.startsWith("image/")&&!/\.(heic|heif|jpg|jpeg|png|webp|avif)$/i.test(file.name)){notify("Please choose an image file.");return}const url=URL.createObjectURL(file),img=new Image();try{img.src=url;await img.decode();if(session!==cardSession)return;loadCanvas(img,file.name,side);notify("Photo added. Fit the inner and outer guides.")}catch(e){if(session===cardSession)notify("This image couldn't be opened. Try a JPEG or PNG.")}finally{URL.revokeObjectURL(url)}}
 $("fileInput").addEventListener("change",e=>loadFile(e.target.files[0],fileSide));$("stage").addEventListener("dragover",e=>{e.preventDefault()});$("stage").addEventListener("drop",e=>{e.preventDefault();loadFile(e.dataTransfer.files[0],active)});
 $("uploadBtn").onclick=pick;$("replaceBtn").onclick=pick;
 document.querySelectorAll("[data-card-type]").forEach(btn=>btn.onclick=()=>selectCardType(btn.dataset.cardType));document.querySelectorAll(".side-tab").forEach(btn=>btn.onclick=()=>setSide(btn.dataset.side));document.querySelectorAll(".mode").forEach(btn=>btn.onclick=()=>setMode(btn.dataset.mode));
@@ -285,7 +285,7 @@ function setNavActive(nav){document.querySelectorAll(".nav-tab").forEach(b=>{con
 const pageIds={workspace:"centeringPage",results:"resultsPage",export:"exportPage",standards:"standardsPage",more:"morePage",help:"helpPage",terms:"termsPage",install:"installPage",about:"aboutPage"};
 function selectView(view){if(!pageIds[view])view="workspace";if(currentView==="export"&&view!=="export"){exportVersion++;clearPreviews();exportFiles=[];$("exportPreview").replaceChildren()}currentView=view;const root=$("workspace");root.setAttribute("data-view",view);for(const [key,id] of Object.entries(pageIds)){const page=$(id),visible=key===view;page.removeAttribute("hidden");page.style.display=visible?"block":"none";page.setAttribute("aria-hidden",String(!visible))}setNavActive(["help","terms","install","about"].includes(view)?"more":view);try{window.scrollTo(0,0)}catch(e){}if(view==="workspace")requestAnimationFrame(draw);if(view==="results")renderResults();if(view==="export")prepareExport();if(view==="install")renderInstall()}
 $("brandHome").onclick=e=>{e.preventDefault();selectView("workspace")};
-function clearCard(){dismissToast();sides.front=makeSide();sides.back=makeSide();cardType="standard";exportFiles=[];clearPreviews();setSide("front");selectView("workspace")}
+function clearCard(){dismissToast();cardSession++;exportVersion++;rotationPending=null;fileSide="front";$("fileInput").value="";$("nativeCameraInput").value="";sides.front=makeSide();sides.back=makeSide();cardType="standard";exportFiles=[];clearPreviews();$("exportPreview").replaceChildren();canvas.width=1;canvas.height=1;setSide("front");selectView("workspace")}
 function newCard(){if(sides.front.img||sides.back.img){openPopup($("newCardNotice"));return}clearCard()}
 $("newCardCancel").onclick=()=>$("newCardNotice").close();
 $("newCardConfirm").onclick=()=>{$("newCardNotice").close();clearCard()};
